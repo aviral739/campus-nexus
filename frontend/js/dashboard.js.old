@@ -1,0 +1,349 @@
+// Dashboard Controller
+// Main orchestrator for the industrial-futuristic campus monitoring system
+// Coordinates between map, charts, and activity feed components
+
+class DashboardController {
+    constructor() {
+        this.updateInterval = null;
+        this.isRealTimeEnabled = true;
+        this.components = {};
+        this.lastUpdate = null;
+        this.activities = [];
+        
+        this.init();
+    }
+
+    // Initialize dashboard
+    async init() {
+        try {
+            // Setup clock
+            this.startClock();
+            
+            // Load initial data
+            await this.loadInitialData();
+            
+            // Setup real-time updates
+            this.startDataUpdates();
+            
+            // Setup event listeners
+            this.setupEventListeners();
+            
+            // Animate statistics on load
+            this.animateStatistics();
+            
+            console.log('Dashboard initialized successfully');
+        } catch (error) {
+            console.error('Failed to initialize dashboard:', error);
+        }
+    }
+
+    // Start live clock
+    startClock() {
+        const updateClock = () => {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const clockElement = document.getElementById('live-clock');
+            if (clockElement) {
+                clockElement.textContent = timeString;
+            }
+        };
+
+        updateClock();
+        setInterval(updateClock, 1000);
+    }
+
+    // Load initial data from API
+    async loadInitialData() {
+        try {
+            const [students, buildings, activities] = await Promise.all([
+                API.getStudents(),
+                API.getBuildings(),
+                API.getActivities()
+            ]);
+
+            this.activities = activities;
+            this.updateStatistics(students, buildings, activities);
+            this.updateActivityFeed(activities);
+            this.updateLastRefresh();
+            
+            // Trigger map highlights for recent activities
+            this.triggerMapHighlights(activities);
+            
+            return { students, buildings, activities };
+        } catch (error) {
+            console.error('Failed to load initial data:', error);
+            throw error;
+        }
+    }
+
+    // Trigger map highlights for recent activities
+    triggerMapHighlights(activities) {
+        if (!window.CampusMap) return;
+        
+        // Highlight buildings for recent activities (last 3)
+        activities.slice(0, 3).forEach((activity, index) => {
+            setTimeout(() => {
+                if (activity.building_name) {
+                    CampusMap.highlight(activity.building_name);
+                    CampusMap.sendParticle(activity.building_name);
+                }
+            }, index * 500);
+        });
+    }
+
+    // Update statistics display
+    updateStatistics(students, buildings, activities) {
+        // Update stat values
+        this.updateStatValue('val-students', students.length);
+        this.updateStatValue('val-buildings', buildings.length);
+        this.updateStatValue('val-activities', activities.length);
+        
+        // Calculate and update CGPA from actual student data
+        const avgCgpa = this.calculateAverageCGPA(students);
+        this.updateStatValue('val-cgpa', avgCgpa, true);
+    }
+
+    // Update individual stat value with animation
+    updateStatValue(elementId, value, isDecimal = false) {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+
+        // Set target value
+        element.setAttribute('data-target', value);
+        
+        // Animate from current to target
+        const current = parseFloat(element.textContent) || 0;
+        const target = parseFloat(value);
+        const duration = 1500;
+        const startTime = performance.now();
+
+        const animate = (currentTime) => {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            // Easing function
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const currentValue = current + (target - current) * easeOutQuart;
+            
+            element.textContent = isDecimal ? currentValue.toFixed(2) : Math.floor(currentValue);
+            
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            }
+        };
+
+        requestAnimationFrame(animate);
+    }
+
+    // Animate statistics on page load
+    animateStatistics() {
+        const statValues = document.querySelectorAll('.stat-value');
+        statValues.forEach(element => {
+            const target = parseFloat(element.getAttribute('data-target')) || 0;
+            const isDecimal = element.id === 'val-cgpa';
+            
+            // Start from 0 and animate to target
+            element.textContent = '0';
+            setTimeout(() => {
+                this.updateStatValue(element.id, target, isDecimal);
+            }, 200);
+        });
+    }
+
+    // Calculate average CGPA from student data
+    calculateAverageCGPA(students) {
+        if (!students || students.length === 0) return '0.00';
+        
+        const totalCGPA = students.reduce((sum, student) => sum + (student.cgpa || 0), 0);
+        const average = totalCGPA / students.length;
+        
+        // Convert from 10-point scale to 4-point scale if needed
+        const cgpa4Point = (average / 10) * 4;
+        return cgpa4Point.toFixed(2);
+    }
+
+    // Update activity feed
+    updateActivityFeed(activities) {
+        const feedContainer = document.getElementById('activity-feed');
+        const feedCount = document.getElementById('feed-count');
+        
+        if (!feedContainer) return;
+
+        // Clear existing items
+        feedContainer.innerHTML = '';
+
+        // Add new activities
+        activities.slice(0, 10).forEach((activity, index) => {
+            const feedItem = this.createFeedItem(activity);
+            feedContainer.appendChild(feedItem);
+            
+            // Animate in with delay
+            setTimeout(() => {
+                feedItem.style.opacity = '1';
+                feedItem.style.transform = 'translateX(0)';
+            }, index * 100);
+        });
+
+        // Update counter
+        if (feedCount) {
+            feedCount.textContent = `${activities.length} events`;
+        }
+    }
+
+    // Create feed item element
+    createFeedItem(activity) {
+        const li = document.createElement('li');
+        li.className = 'feed-item';
+        li.setAttribute('data-type', this.getActivityType(activity.activity_type));
+        
+        const initials = this.getInitials(activity.student_name || 'Unknown');
+        const timeAgo = this.getTimeAgo(activity.timestamp || new Date());
+        
+        li.innerHTML = `
+            <div class="feed-avatar">${initials}</div>
+            <div class="feed-content">
+                <div class="feed-name">${activity.student_name || 'Anonymous'}</div>
+                <div class="feed-action">${activity.activity_type || 'Campus activity'}</div>
+                ${activity.building_name ? `<div class="feed-building">${activity.building_name}</div>` : ''}
+                <div class="feed-time">${timeAgo}</div>
+            </div>
+        `;
+
+        // Set initial animation state
+        li.style.opacity = '0';
+        li.style.transform = 'translateX(16px)';
+        li.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+
+        return li;
+    }
+
+    // Get activity type for styling
+    getActivityType(activityType) {
+        const type = (activityType || '').toLowerCase();
+        if (type.includes('study') || type.includes('library')) return 'study';
+        if (type.includes('enter') || type.includes('exit')) return 'enter';
+        if (type.includes('lab') || type.includes('session')) return 'lab';
+        return 'other';
+    }
+
+    // Get initials from name
+    getInitials(name) {
+        return name
+            .split(' ')
+            .map(word => word.charAt(0).toUpperCase())
+            .slice(0, 2)
+            .join('');
+    }
+
+    // Get time ago string
+    getTimeAgo(timestamp) {
+        const now = new Date();
+        const activityTime = new Date(timestamp);
+        const diffMs = now - activityTime;
+        const diffMins = Math.floor(diffMs / 60000);
+
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins}m ago`;
+        
+        const diffHours = Math.floor(diffMins / 60);
+        if (diffHours < 24) return `${diffHours}h ago`;
+        
+        const diffDays = Math.floor(diffHours / 24);
+        return `${diffDays}d ago`;
+    }
+
+    // Update last refresh time
+    updateLastRefresh() {
+        const lastRefreshElement = document.getElementById('last-refresh');
+        if (lastRefreshElement) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            lastRefreshElement.textContent = `Last refresh: ${timeString}`;
+        }
+        this.lastUpdate = now;
+    }
+
+    // Start data updates
+    startDataUpdates() {
+        if (this.updateInterval) {
+            clearInterval(this.updateInterval);
+        }
+
+        // Update every 15 seconds
+        this.updateInterval = setInterval(async () => {
+            if (this.isRealTimeEnabled) {
+                await this.refreshData();
+            }
+        }, 15000);
+    }
+
+    // Refresh all dashboard data
+    async refreshData() {
+        try {
+            await this.loadInitialData();
+            
+            // Notify other components
+            this.notifyComponents('dataUpdated', {
+                activities: this.activities
+            });
+        } catch (error) {
+            console.error('Failed to refresh data:', error);
+        }
+    }
+
+    // Setup event listeners
+    setupEventListeners() {
+        // Add any global event listeners here
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'r' && e.ctrlKey) {
+                e.preventDefault();
+                this.refreshData();
+            }
+        });
+    }
+
+    // Component communication
+    registerComponent(name, component) {
+        this.components[name] = component;
+    }
+
+    notifyComponents(event, data) {
+        Object.values(this.components).forEach(component => {
+            if (component[event]) {
+                component[event](data);
+            }
+        });
+    }
+
+    // Get dashboard status
+    getStatus() {
+        return {
+            isRealTimeEnabled: this.isRealTimeEnabled,
+            lastUpdate: this.lastUpdate,
+            updateInterval: this.updateInterval ? 15000 : null,
+            totalActivities: this.activities.length
+        };
+    }
+
+    // Cleanup
+    destroy() {
+        if (this.updateInterval) {
+            clearInterval(this.updateInterval);
+        }
+    }
+}
+
+// Initialize dashboard when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    window.dashboard = new DashboardController();
+});

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Test - Campus Nexus</title>
+    <style>
+        body {
+            font-family: 'Space Mono', monospace;
+            background: #080c10;
+            color: #e8eef4;
+            padding: 2rem;
+            margin: 0;
+        }
+        .test-section {
+            background: #111820;
+            border: 1px solid #1e2d3d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .test-result {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 4px;
+        }
+        .success { background: #00d4aa33; color: #00d4aa; }
+        .error { background: #e2436d33; color: #e2436d; }
+        .info { background: #3d9dff33; color: #3d9dff; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Assignment Analytics Integration Test</h1>
+    
+    <div class="test-section">
+        <h2>Testing API Connection</h2>
+        <div id="api-test" class="test-result">Testing...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Testing Module Loading</h2>
+        <div id="module-test" class="test-result">Testing...</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Browser Console</h2>
+        <p>Open browser console (F12) to see detailed error messages</p>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        async function testAPI() {
+            try {
+                const data = await API.getAssignmentBehavior();
+                const apiTest = document.getElementById('api-test');
+                if (data && data.length > 0) {
+                    apiTest.className = 'test-result success';
+                    apiTest.textContent = `✅ API Working: ${data.length} students found`;
+                } else {
+                    apiTest.className = 'test-result error';
+                    apiTest.textContent = `❌ API Failed: ${data ? 'Empty data' : 'No data'}`;
+                }
+            } catch (error) {
+                const apiTest = document.getElementById('api-test');
+                apiTest.className = 'test-result error';
+                apiTest.textContent = `❌ API Error: ${error.message}`;
+            }
+        }
+
+        async function testModule() {
+            try {
+                // Check if AssignmentAnalytics object exists
+                if (typeof AssignmentAnalytics !== 'undefined') {
+                    const moduleTest = document.getElementById('module-test');
+                    moduleTest.className = 'test-result success';
+                    moduleTest.textContent = '✅ Analytics Module Loaded Successfully';
+                } else {
+                    const moduleTest = document.getElementById('module-test');
+                    moduleTest.className = 'test-result error';
+                    moduleTest.textContent = '❌ Analytics Module Not Found';
+                }
+            } catch (error) {
+                const moduleTest = document.getElementById('module-test');
+                moduleTest.className = 'test-result error';
+                moduleTest.textContent = `❌ Module Error: ${error.message}`;
+            }
+        }
+
+        // Run tests
+        testAPI();
+        testModule();
+    </script>
+</body>
+</html>

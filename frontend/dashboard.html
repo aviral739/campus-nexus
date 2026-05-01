@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Nexus - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>Campus Nexus</h1>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+        <div class="dashboard-grid">
+            <!-- 3D Campus Map Section -->
+            <section class="map-section">
+                <h2>3D Campus Map</h2>
+                <div id="campus-map" class="map-container"></div>
+                <div class="map-controls">
+                    <button id="reset-view">Reset View</button>
+                    <button id="toggle-animation">Toggle Animation</button>
+                </div>
+            </section>
+
+            <!-- Activity Feed Section -->
+            <section class="activity-section">
+                <h2>Live Activity Feed</h2>
+                <div id="activity-feed" class="feed-container"></div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section class="analytics-section">
+                <h2>Campus Analytics</h2>
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <canvas id="building-usage-chart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="activity-types-chart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statistics Section -->
+            <section class="stats-section">
+                <h2>Real-time Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Active Students</h3>
+                        <p id="active-students">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Buildings in Use</h3>
+                        <p id="buildings-in-use">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Activities</h3>
+                        <p id="total-activities">0</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Campus Nexus. All rights reserved.</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/map3d.js"></script>
+    <script src="js/activityFeed.js"></script>
+</body>
+</html>

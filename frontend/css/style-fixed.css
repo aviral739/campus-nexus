@@ -1,0 +1,122 @@
+/* Fix for assignment graph height issue */
+.analytics-section {
+    margin: 2rem 0;
+    max-height: 600px; /* Limit maximum height */
+    overflow-y: auto; /* Add scroll if needed */
+}
+
+.analytics-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.analytics-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+}
+
+.summary-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+}
+
+.summary-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #00ff88;
+    margin-bottom: 0.25rem;
+}
+
+.summary-label {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.analytics-table-container {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    max-height: 300px; /* Limit table height */
+    overflow-y: auto; /* Add scroll for table */
+}
+
+.analytics-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem; /* Smaller font for table */
+}
+
+.analytics-table th,
+.analytics-table td {
+    padding: 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.analytics-table th {
+    background: rgba(0, 0, 0, 0.2);
+    color: #00ff88;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+}
+
+.analytics-row.excellent {
+    background: rgba(0, 255, 0, 0.05);
+}
+
+.analytics-row.good {
+    background: rgba(255, 193, 7, 0.05);
+}
+
+.analytics-row.needs-improvement {
+    background: rgba(255, 0, 0, 0.05);
+}
+
+.rate-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.rate-badge.excellent {
+    background: rgba(0, 255, 0, 0.2);
+    color: #00ff88;
+}
+
+.rate-badge.good {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+}
+
+.rate-badge.needs-improvement {
+    background: rgba(255, 0, 0, 0.2);
+    color: #ff4444;
+}
+
+.analytics-chart-container {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1rem;
+    height: 250px; /* Fixed height for chart */
+}
+
+.analytics-chart-container h3 {
+    margin-bottom: 0.5rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1rem;
+}
+
+#assignment-chart {
+    max-height: 200px; /* Limit chart canvas height */
+}

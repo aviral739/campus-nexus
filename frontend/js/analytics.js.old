@@ -1,0 +1,363 @@
+// Campus Analytics Component
+// Chart.js integration for data visualization
+// Multiple chart types for different metrics
+
+class CampusAnalytics {
+    constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.chart = null;
+        this.currentChartType = 'department';
+        this.updateInterval = null;
+        
+        this.init();
+    }
+
+    // Initialize analytics
+    init() {
+        if (!this.canvas) {
+            throw new Error(`Canvas with id '${canvasId}' not found`);
+        }
+
+        this.setupChart();
+        this.startDataUpdates();
+    }
+
+    // Setup initial chart
+    setupChart() {
+        const ctx = this.canvas.getContext('2d');
+        
+        // Default chart configuration
+        this.chart = new Chart(ctx, {
+            type: 'bar',
+            data: this.getDepartmentData(),
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        borderColor: '#00ff88',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)',
+                            borderColor: 'rgba(255, 255, 255, 0.2)'
+                        },
+                        ticks: {
+                            color: '#a0a0a0',
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)',
+                            borderColor: 'rgba(255, 255, 255, 0.2)'
+                        },
+                        ticks: {
+                            color: '#a0a0a0',
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                },
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+    }
+
+    // Get department distribution data
+    getDepartmentData() {
+        return {
+            labels: ['Engineering', 'Library', 'Cafeteria', 'Admin', 'Labs'],
+            datasets: [{
+                label: 'Students',
+                data: [45, 30, 25, 15, 35],
+                backgroundColor: [
+                    'rgba(0, 255, 136, 0.6)',
+                    'rgba(0, 212, 255, 0.6)',
+                    'rgba(124, 58, 237, 0.6)',
+                    'rgba(236, 72, 153, 0.6)',
+                    'rgba(255, 170, 0, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(0, 255, 136, 1)',
+                    'rgba(0, 212, 255, 1)',
+                    'rgba(124, 58, 237, 1)',
+                    'rgba(236, 72, 153, 1)',
+                    'rgba(255, 170, 0, 1)'
+                ],
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        };
+    }
+
+    // Get activities per building data
+    getActivitiesData() {
+        return {
+            labels: ['Library', 'Engineering', 'Cafeteria', 'Admin', 'Labs'],
+            datasets: [{
+                label: 'Activities',
+                data: [28, 45, 38, 22, 35],
+                backgroundColor: 'rgba(0, 255, 136, 0.6)',
+                borderColor: 'rgba(0, 255, 136, 1)',
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        };
+    }
+
+    // Get CGPA distribution data
+    getCGPAData() {
+        return {
+            labels: ['0-2.0', '2.0-2.5', '2.5-3.0', '3.0-3.5', '3.5-4.0'],
+            datasets: [{
+                label: 'Students',
+                data: [5, 12, 28, 35, 20],
+                backgroundColor: 'rgba(0, 212, 255, 0.6)',
+                borderColor: 'rgba(0, 212, 255, 1)',
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        };
+    }
+
+    // Switch chart type
+    switchChart(type) {
+        this.currentChartType = type;
+        
+        let newData;
+        let chartType = 'bar';
+        
+        switch (type) {
+            case 'department':
+                newData = this.getDepartmentData();
+                break;
+            case 'activities':
+                newData = this.getActivitiesData();
+                chartType = 'line';
+                break;
+            case 'cgpa':
+                newData = this.getCGPAData();
+                chartType = 'doughnut';
+                break;
+            default:
+                newData = this.getDepartmentData();
+        }
+
+        // Update chart
+        this.chart.destroy();
+        const ctx = this.canvas.getContext('2d');
+        
+        this.chart = new Chart(ctx, {
+            type: chartType,
+            data: newData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: chartType === 'doughnut',
+                        position: 'bottom',
+                        labels: {
+                            color: '#a0a0a0',
+                            padding: 20,
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        borderColor: '#00ff88',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12
+                    }
+                },
+                scales: chartType !== 'doughnut' ? {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)',
+                            borderColor: 'rgba(255, 255, 255, 0.2)'
+                        },
+                        ticks: {
+                            color: '#a0a0a0',
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)',
+                            borderColor: 'rgba(255, 255, 255, 0.2)'
+                        },
+                        ticks: {
+                            color: '#a0a0a0',
+                            font: {
+                                size: 11
+                            }
+                        }
+                    }
+                } : undefined,
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+    }
+
+    // Update chart with new data
+    updateChart(data) {
+        if (!this.chart || !data) return;
+
+        // Add some randomness to simulate real-time changes
+        const updatedData = data.map(value => {
+            const variation = (Math.random() - 0.5) * 10; // ±5 variation
+            return Math.max(0, value + variation);
+        });
+
+        this.chart.data.datasets[0].data = updatedData;
+        this.chart.update('none'); // Update without animation for real-time feel
+    }
+
+    // Start data updates
+    startDataUpdates() {
+        if (this.updateInterval) {
+            clearInterval(this.updateInterval);
+        }
+
+        // Update every 10 seconds
+        this.updateInterval = setInterval(() => {
+            this.updateCurrentChart();
+        }, 10000);
+    }
+
+    // Update current chart with random data
+    updateCurrentChart() {
+        const currentData = this.chart.data.datasets[0].data;
+        this.updateChart(currentData);
+    }
+
+    // Handle data updated event
+    onDataUpdated(data) {
+        // Update chart based on new data from dashboard
+        if (data && data.activities) {
+            // Update activities chart if it's active
+            if (this.currentChartType === 'activities') {
+                const buildingCounts = this.countActivitiesByBuilding(data.activities);
+                this.updateChartWithBuildingData(buildingCounts);
+            }
+        }
+    }
+
+    // Count activities by building
+    countActivitiesByBuilding(activities) {
+        const buildingCounts = {
+            'Library': 0,
+            'Engineering': 0,
+            'Cafeteria': 0,
+            'Admin': 0,
+            'Labs': 0
+        };
+
+        activities.forEach(activity => {
+            const building = this.extractBuildingFromActivity(activity.description);
+            if (building && buildingCounts[building] !== undefined) {
+                buildingCounts[building]++;
+            }
+        });
+
+        return Object.values(buildingCounts);
+    }
+
+    // Extract building name from activity
+    extractBuildingFromActivity(description) {
+        const buildingMap = {
+            'library': 'Library',
+            'engineering': 'Engineering',
+            'cafeteria': 'Cafeteria',
+            'admin': 'Admin',
+            'lab': 'Labs'
+        };
+
+        const lowerDesc = description.toLowerCase();
+        for (const [key, value] of Object.entries(buildingMap)) {
+            if (lowerDesc.includes(key)) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    // Update chart with specific building data
+    updateChartWithBuildingData(buildingData) {
+        if (this.chart && buildingData) {
+            this.chart.data.datasets[0].data = buildingData;
+            this.chart.update('none');
+        }
+    }
+
+    // Get chart statistics
+    getStatistics() {
+        if (!this.chart) return null;
+
+        const data = this.chart.data.datasets[0].data;
+        const total = data.reduce((sum, value) => sum + value, 0);
+        const average = total / data.length;
+        const max = Math.max(...data);
+        const min = Math.min(...data);
+
+        return {
+            total,
+            average: average.toFixed(1),
+            max,
+            min,
+            dataPoints: data.length
+        };
+    }
+
+    // Export chart as image
+    exportChart() {
+        if (!this.chart) return null;
+
+        const url = this.chart.toBase64Image();
+        return url;
+    }
+
+    // Cleanup
+    destroy() {
+        if (this.updateInterval) {
+            clearInterval(this.updateInterval);
+        }
+        
+        if (this.chart) {
+            this.chart.destroy();
+        }
+    }
+}
+
+// Export for use in other modules
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = CampusAnalytics;
+}

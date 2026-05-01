@@ -1,0 +1,381 @@
+// Charts Module
+// Chart.js integration for analytics dashboard
+// Multiple chart types with real-time updates
+
+class CampusCharts {
+    constructor() {
+        this.charts = {};
+        this.updateInterval = null;
+        this.colors = {
+            primary: '#00d4aa',
+            secondary: '#3d9dff',
+            tertiary: '#f4a228',
+            quaternary: '#e2436d',
+            grid: '#1e2d3d',
+            text: '#5a7080'
+        };
+        
+        this.init();
+    }
+
+    // Initialize all charts
+    init() {
+        this.setupDepartmentChart();
+        this.setupBuildingChart();
+        this.setupCGPAChart();
+        this.startDataUpdates();
+    }
+
+    // Setup department distribution chart
+    setupDepartmentChart() {
+        const ctx = document.getElementById('chart-dept');
+        if (!ctx) return;
+
+        this.charts.department = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Engineering', 'Library', 'Science', 'Arts', 'Business'],
+                datasets: [{
+                    label: 'Students',
+                    data: [145, 89, 67, 45, 78],
+                    backgroundColor: this.colors.primary,
+                    borderColor: this.colors.primary,
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    barThickness: 30
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(8, 12, 16, 0.9)',
+                        titleColor: '#e8eef4',
+                        bodyColor: '#5a7080',
+                        borderColor: this.colors.primary,
+                        borderWidth: 1,
+                        cornerRadius: 6,
+                        padding: 12,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: this.colors.grid,
+                            borderColor: this.colors.grid,
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: this.colors.text,
+                            font: {
+                                family: "'Space Mono', monospace",
+                                size: 10
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: this.colors.grid,
+                            borderColor: this.colors.grid,
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: this.colors.text,
+                            font: {
+                                family: "'Space Mono', monospace",
+                                size: 10
+                            }
+                        }
+                    }
+                },
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+    }
+
+    // Setup building activity chart
+    setupBuildingChart() {
+        const ctx = document.getElementById('chart-building');
+        if (!ctx) return;
+
+        this.charts.building = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Library', 'Engineering', 'Cafeteria', 'Admin', 'Labs'],
+                datasets: [{
+                    label: 'Activities',
+                    data: [28, 45, 38, 22, 35],
+                    borderColor: this.colors.secondary,
+                    backgroundColor: 'rgba(61, 157, 255, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: this.colors.secondary,
+                    pointBorderColor: '#0d1218',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(8, 12, 16, 0.9)',
+                        titleColor: '#e8eef4',
+                        bodyColor: '#5a7080',
+                        borderColor: this.colors.secondary,
+                        borderWidth: 1,
+                        cornerRadius: 6,
+                        padding: 12,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: this.colors.grid,
+                            borderColor: this.colors.grid,
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: this.colors.text,
+                            font: {
+                                family: "'Space Mono', monospace",
+                                size: 10
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: this.colors.grid,
+                            borderColor: this.colors.grid,
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: this.colors.text,
+                            font: {
+                                family: "'Space Mono', monospace",
+                                size: 10
+                            }
+                        }
+                    }
+                },
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+    }
+
+    // Setup CGPA distribution chart
+    setupCGPAChart() {
+        const ctx = document.getElementById('chart-cgpa');
+        if (!ctx) return;
+
+        this.charts.cgpa = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['3.5-4.0', '3.0-3.5', '2.5-3.0', '2.0-2.5', '0-2.0'],
+                datasets: [{
+                    data: [25, 35, 28, 12, 5],
+                    backgroundColor: [
+                        this.colors.primary,
+                        this.colors.secondary,
+                        this.colors.tertiary,
+                        this.colors.quaternary,
+                        this.colors.grid
+                    ],
+                    borderColor: '#0d1218',
+                    borderWidth: 2,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: this.colors.text,
+                            font: {
+                                family: "'Space Mono', monospace",
+                                size: 9
+                            },
+                            padding: 15,
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(8, 12, 16, 0.9)',
+                        titleColor: '#e8eef4',
+                        bodyColor: '#5a7080',
+                        borderColor: this.colors.primary,
+                        borderWidth: 1,
+                        cornerRadius: 6,
+                        padding: 12,
+                        displayColors: true
+                    }
+                },
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+    }
+
+    // Update chart with new data
+    updateChart(chartName, newData) {
+        const chart = this.charts[chartName];
+        if (!chart || !newData) return;
+
+        // Add some randomness to simulate real-time changes
+        const updatedData = newData.map(value => {
+            const variation = (Math.random() - 0.5) * 10; // ±5 variation
+            return Math.max(0, Math.round(value + variation));
+        });
+
+        chart.data.datasets[0].data = updatedData;
+        chart.update('none'); // Update without animation for real-time feel
+    }
+
+    // Update all charts with random data
+    updateAllCharts() {
+        // Update department chart
+        if (this.charts.department) {
+            const deptData = this.charts.department.data.datasets[0].data;
+            this.updateChart('department', deptData);
+        }
+
+        // Update building chart
+        if (this.charts.building) {
+            const buildingData = this.charts.building.data.datasets[0].data;
+            this.updateChart('building', buildingData);
+        }
+
+        // Update CGPA chart
+        if (this.charts.cgpa) {
+            const cgpaData = this.charts.cgpa.data.datasets[0].data;
+            this.updateChart('cgpa', cgpaData);
+        }
+    }
+
+    // Start real-time data updates
+    startDataUpdates() {
+        if (this.updateInterval) {
+            clearInterval(this.updateInterval);
+        }
+
+        // Update charts every 15 seconds
+        this.updateInterval = setInterval(() => {
+            this.updateAllCharts();
+        }, 15000);
+    }
+
+    // Handle activity data from feed
+    processActivityData(activities) {
+        if (!activities || !this.charts.building) return;
+
+        // Count activities by building
+        const buildingCounts = {
+            'Library': 0,
+            'Engineering': 0,
+            'Cafeteria': 0,
+            'Admin': 0,
+            'Labs': 0
+        };
+
+        activities.forEach(activity => {
+            const building = this.extractBuildingFromActivity(activity.description);
+            if (building && buildingCounts[building] !== undefined) {
+                buildingCounts[building]++;
+            }
+        });
+
+        // Update building activity chart
+        const buildingData = Object.values(buildingCounts);
+        this.charts.building.data.datasets[0].data = buildingData;
+        this.charts.building.update('none');
+    }
+
+    // Extract building name from activity
+    extractBuildingFromActivity(description) {
+        const buildingMap = {
+            'library': 'Library',
+            'engineering': 'Engineering',
+            'cafeteria': 'Cafeteria',
+            'admin': 'Admin',
+            'lab': 'Labs'
+        };
+
+        const lowerDesc = description.toLowerCase();
+        for (const [key, value] of Object.entries(buildingMap)) {
+            if (lowerDesc.includes(key)) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    // Get chart statistics
+    getStatistics() {
+        const stats = {};
+        
+        Object.entries(this.charts).forEach(([name, chart]) => {
+            const data = chart.data.datasets[0].data;
+            stats[name] = {
+                total: data.reduce((sum, value) => sum + value, 0),
+                average: (data.reduce((sum, value) => sum + value, 0) / data.length).toFixed(1),
+                max: Math.max(...data),
+                min: Math.min(...data)
+            };
+        });
+
+        return stats;
+    }
+
+    // Export chart as image
+    exportChart(chartName) {
+        const chart = this.charts[chartName];
+        if (!chart) return null;
+
+        return chart.toBase64Image();
+    }
+
+    // Cleanup
+    destroy() {
+        if (this.updateInterval) {
+            clearInterval(this.updateInterval);
+        }
+
+        Object.values(this.charts).forEach(chart => {
+            if (chart) {
+                chart.destroy();
+            }
+        });
+    }
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    window.campusCharts = new CampusCharts();
+    console.log('Campus charts initialized');
+});

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Nexus - Connection Test</title>
+    <style>
+        body {
+            font-family: 'Space Mono', monospace;
+            background: #080c10;
+            color: #e8eef4;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-item {
+            background: #111820;
+            border: 1px solid #1e2d3d;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .success { background: #00d4aa33; color: #00d4aa; }
+        .error { background: #e2436d33; color: #e2436d; }
+        .loading { background: #f4a22833; color: #f4a228; }
+        pre {
+            background: #0d1218;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔗 Campus Nexus - Backend Connection Test</h1>
+        <p>Testing connection to backend endpoints...</p>
+        
+        <div class="test-item">
+            <h3>Students API</h3>
+            <div id="students-status" class="status loading">Testing...</div>
+            <pre id="students-data">Loading...</pre>
+        </div>
+        
+        <div class="test-item">
+            <h3>Buildings API</h3>
+            <div id="buildings-status" class="status loading">Testing...</div>
+            <pre id="buildings-data">Loading...</pre>
+        </div>
+        
+        <div class="test-item">
+            <h3>Activities API</h3>
+            <div id="activities-status" class="status loading">Testing...</div>
+            <pre id="activities-data">Loading...</pre>
+        </div>
+        
+        <div class="test-item">
+            <h3>📊 Summary</h3>
+            <div id="summary">Calculating...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        const TIMEOUT_MS = 6000;
+
+        async function testEndpoint(endpoint, name) {
+            const statusEl = document.getElementById(`${name}-status`);
+            const dataEl = document.getElementById(`${name}-data`);
+            
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                statusEl.className = 'status success';
+                statusEl.textContent = `✅ Success (${data.length} items)`;
+                dataEl.textContent = JSON.stringify(data.slice(0, 2), null, 2);
+                
+                return data;
+            } catch (error) {
+                statusEl.className = 'status error';
+                statusEl.textContent = `❌ Failed: ${error.message}`;
+                dataEl.textContent = error.message;
+                return null;
+            }
+        }
+
+        async function runTests() {
+            console.log('🧪 Starting API connection tests...');
+            
+            const [students, buildings, activities] = await Promise.all([
+                testEndpoint('/students', 'students'),
+                testEndpoint('/buildings', 'buildings'),
+                testEndpoint('/activities', 'activities')
+            ]);
+            
+            // Update summary
+            const summaryEl = document.getElementById('summary');
+            if (students && buildings && activities) {
+                summaryEl.innerHTML = `
+                    <div class="status success">🎉 All endpoints working!</div>
+                    <ul>
+                        <li>✅ Students: ${students.length} records</li>
+                        <li>✅ Buildings: ${buildings.length} records</li>
+                        <li>✅ Activities: ${activities.length} records</li>
+                    </ul>
+                    <p><strong>🚀 Your Campus Nexus dashboard is ready!</strong></p>
+                    <p>Open <a href="frontend/index.html" style="color: #00d4aa;">frontend/index.html</a> to view the dashboard.</p>
+                `;
+            } else {
+                summaryEl.innerHTML = `
+                    <div class="status error">❌ Some endpoints failed</div>
+                    <p><strong>Make sure your backend server is running on localhost:5000</strong></p>
+                    <p>Run: <code>cd backend && node server.js</code></p>
+                `;
+            }
+        }
+
+        // Run tests when page loads
+        runTests();
+    </script>
+</body>
+</html>

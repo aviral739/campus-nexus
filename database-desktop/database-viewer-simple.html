@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Viewer - Campus Nexus</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: #00ff88;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .btn {
+            background: #00ff88;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #00cc6a;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        th {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            opacity: 0.7;
+        }
+
+        .status {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .status.success {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+        }
+
+        .status.error {
+            background: rgba(255, 107, 107, 0.2);
+            border-color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗄️ Database Viewer</h1>
+            <p>Campus Nexus - Database Management</p>
+        </header>
+
+        <div class="status" id="connection-status">Testing connection...</div>
+
+        <div class="controls">
+            <button class="btn" onclick="testConnection()">🔍 Test Connection</button>
+            <button class="btn btn-secondary" onclick="loadData()">🔄 Refresh Data</button>
+            <button class="btn btn-secondary" onclick="exportData()">📥 Export Data</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="student-count">0</div>
+                <div class="stat-label">Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="building-count">0</div>
+                <div class="stat-label">Buildings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activity-count">0</div>
+                <div class="stat-label">Activities</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="assignment-count">0</div>
+                <div class="stat-label">Assignments</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>👥 Students</h2>
+            <div id="students-data">
+                <div class="loading">Loading students...</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🏢 Buildings</h2>
+            <div id="buildings-data">
+                <div class="loading">Loading buildings...</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📋 Activities</h2>
+            <div id="activities-data">
+                <div class="loading">Loading activities...</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Assignment Analytics</h2>
+            <div id="analytics-data">
+                <div class="loading">Loading analytics...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        let students = [];
+        let buildings = [];
+        let activities = [];
+        let analytics = [];
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            testConnection();
+            setTimeout(loadData, 2000);
+        });
+
+        async function testConnection() {
+            const statusDiv = document.getElementById('connection-status');
+            
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                statusDiv.className = 'status success';
+                statusDiv.innerHTML = `✅ Connected to backend: ${data.status}`;
+                
+                console.log('Backend health:', data);
+            } catch (error) {
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = `❌ Backend connection failed: ${error.message}`;
+                
+                console.error('Connection error:', error);
+                loadMockData();
+            }
+        }
+
+        async function loadData() {
+            console.log('Loading data from backend...');
+            
+            try {
+                // Load all data in parallel
+                const [studentsData, buildingsData, activitiesData, analyticsData] = await Promise.all([
+                    fetch(`${API_BASE}/students`).then(r => r.ok ? r.json() : []),
+                    fetch(`${API_BASE}/buildings`).then(r => r.ok ? r.json() : []),
+                    fetch(`${API_BASE}/activities`).then(r => r.ok ? r.json() : []),
+                    fetch(`${API_BASE}/analytics/assignment_behavior`).then(r => r.ok ? r.json() : [])
+                ]);
+
+                students = studentsData || [];
+                buildings = buildingsData || [];
+                activities = activitiesData || [];
+                analytics = analyticsData || [];
+
+                updateStats();
+                updateStudents();
+                updateBuildings();
+                updateActivities();
+                updateAnalytics();
+
+                console.log(`Loaded: ${students.length} students, ${buildings.length} buildings, ${activities.length} activities`);
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                loadMockData();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('student-count').textContent = students.length;
+            document.getElementById('building-count').textContent = buildings.length;
+            document.getElementById('activity-count').textContent = activities.length;
+            document.getElementById('assignment-count').textContent = analytics.length;
+        }
+
+        function updateStudents() {
+            const container = document.getElementById('students-data');
+            
+            if (students.length === 0) {
+                container.innerHTML = '<div class="loading">No students found</div>';
+                return;
+            }
+
+            const table = `
+                <table>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Semester</th>
+                        <th>CGPA</th>
+                        <th>Email</th>
+                    </tr>
+                    ${students.map(s => `
+                        <tr>
+                            <td>${s.student_id}</td>
+                            <td>${s.name}</td>
+                            <td>${s.department || 'N/A'}</td>
+                            <td>${s.semester || 'N/A'}</td>
+                            <td>${s.cgpa || 'N/A'}</td>
+                            <td>${s.email || 'N/A'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+            
+            container.innerHTML = table;
+        }
+
+        function updateBuildings() {
+            const container = document.getElementById('buildings-data');
+            
+            if (buildings.length === 0) {
+                container.innerHTML = '<div class="loading">No buildings found</div>';
+                return;
+            }
+
+            const table = `
+                <table>
+                    <tr>
+                        <th>Building ID</th>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Department</th>
+                        <th>Capacity</th>
+                        <th>Floors</th>
+                    </tr>
+                    ${buildings.map(b => `
+                        <tr>
+                            <td>${b.building_id}</td>
+                            <td>${b.building_name}</td>
+                            <td>${b.building_type || 'N/A'}</td>
+                            <td>${b.department || 'N/A'}</td>
+                            <td>${b.capacity || 'N/A'}</td>
+                            <td>${b.floor_count || 'N/A'}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+            
+            container.innerHTML = table;
+        }
+
+        function updateActivities() {
+            const container = document.getElementById('activities-data');
+            
+            if (activities.length === 0) {
+                container.innerHTML = '<div class="loading">No activities found</div>';
+                return;
+            }
+
+            const table = `
+                <table>
+                    <tr>
+                        <th>Activity ID</th>
+                        <th>Student</th>
+                        <th>Building</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Timestamp</th>
+                    </tr>
+                    ${activities.slice(0, 20).map(a => `
+                        <tr>
+                            <td>${a.activity_id}</td>
+                            <td>${a.student_name || 'N/A'}</td>
+                            <td>${a.building_name || 'N/A'}</td>
+                            <td>${a.activity_type}</td>
+                            <td>${a.description || 'N/A'}</td>
+                            <td>${new Date(a.timestamp).toLocaleString()}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+                ${activities.length > 20 ? `<p style="margin-top: 10px; opacity: 0.7;">Showing 20 of ${activities.length} activities</p>` : ''}
+            `;
+            
+            container.innerHTML = table;
+        }
+
+        function updateAnalytics() {
+            const container = document.getElementById('analytics-data');
+            
+            if (analytics.length === 0) {
+                container.innerHTML = '<div class="loading">No assignment analytics found</div>';
+                return;
+            }
+
+            const table = `
+                <table>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Total Submissions</th>
+                        <th>Early Submissions</th>
+                        <th>Early Rate</th>
+                    </tr>
+                    ${analytics.map(a => {
+                        const earlyRate = a.total_submissions > 0 ? Math.round((a.early_submissions / a.total_submissions) * 100) : 0;
+                        const status = earlyRate >= 70 ? '🟢' : earlyRate >= 50 ? '🟡' : '🔴';
+                        return `
+                            <tr>
+                                <td>${a.student_id}</td>
+                                <td>${a.name}</td>
+                                <td>${a.department || 'N/A'}</td>
+                                <td>${a.total_submissions}</td>
+                                <td>${a.early_submissions}</td>
+                                <td>${status} ${earlyRate}%</td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </table>
+            `;
+            
+            container.innerHTML = table;
+        }
+
+        function loadMockData() {
+            // Load mock data when backend is not available
+            students = [
+                { student_id: 'CS2024001', name: 'Rahul Sharma', department: 'Computer Science', semester: 3, cgpa: 8.5, email: 'rahul@campus.edu' },
+                { student_id: 'CS2024002', name: 'Priya Nair', department: 'Computer Science', semester: 3, cgpa: 7.8, email: 'priya@campus.edu' },
+                { student_id: 'CS2024003', name: 'Arjun Mehta', department: 'Computer Science', semester: 3, cgpa: 6.9, email: 'arjun@campus.edu' },
+                { student_id: 'CS2024004', name: 'Neha Kapoor', department: 'Computer Science', semester: 3, cgpa: 9.2, email: 'neha@campus.edu' },
+                { student_id: 'CS2024005', name: 'Kabir Verma', department: 'Computer Science', semester: 3, cgpa: 7.5, email: 'kabir@campus.edu' }
+            ];
+
+            buildings = [
+                { building_id: 1, building_name: 'Engineering Block', building_type: 'Academic', department: 'Computer Science', capacity: 500, floor_count: 4 },
+                { building_id: 2, building_name: 'Library', building_type: 'Library', department: 'General', capacity: 300, floor_count: 3 },
+                { building_id: 3, building_name: 'Lab Complex', building_type: 'Laboratory', department: 'Computer Science', capacity: 200, floor_count: 2 },
+                { building_id: 4, building_name: 'Cafeteria', building_type: 'Cafeteria', department: 'General', capacity: 150, floor_count: 1 },
+                { building_id: 5, building_name: 'Admin Block', building_type: 'Administrative', department: 'Administration', capacity: 100, floor_count: 2 }
+            ];
+
+            activities = [
+                { activity_id: 1, student_name: 'Rahul Sharma', building_name: 'Engineering Block', activity_type: 'assignment_submit', description: 'Submitted Data Structures assignment', timestamp: new Date(Date.now() - 60000) },
+                { activity_id: 2, student_name: 'Priya Nair', building_name: 'Library', activity_type: 'library_visit', description: 'Studying for exams', timestamp: new Date(Date.now() - 120000) },
+                { activity_id: 3, student_name: 'Arjun Mehta', building_name: 'Lab Complex', activity_type: 'lab_usage', description: 'Working on programming project', timestamp: new Date(Date.now() - 180000) },
+                { activity_id: 4, student_name: 'Neha Kapoor', building_name: 'Engineering Block', activity_type: 'class_attendance', description: 'Attended Database Systems class', timestamp: new Date(Date.now() - 240000) },
+                { activity_id: 5, student_name: 'Kabir Verma', building_name: 'Cafeteria', activity_type: 'cafeteria_visit', description: 'Had lunch', timestamp: new Date(Date.now() - 300000) }
+            ];
+
+            analytics = [
+                { student_id: 'CS2024001', name: 'Rahul Sharma', department: 'Computer Science', total_submissions: 5, early_submissions: 4 },
+                { student_id: 'CS2024002', name: 'Priya Nair', department: 'Computer Science', total_submissions: 4, early_submissions: 3 },
+                { student_id: 'CS2024003', name: 'Arjun Mehta', department: 'Computer Science', total_submissions: 3, early_submissions: 1 },
+                { student_id: 'CS2024004', name: 'Neha Kapoor', department: 'Computer Science', total_submissions: 6, early_submissions: 5 },
+                { student_id: 'CS2024005', name: 'Kabir Verma', department: 'Computer Science', total_submissions: 4, early_submissions: 2 }
+            ];
+
+            updateStats();
+            updateStudents();
+            updateBuildings();
+            updateActivities();
+            updateAnalytics();
+        }
+
+        function exportData() {
+            const data = {
+                students: students,
+                buildings: buildings,
+                activities: activities,
+                analytics: analytics,
+                export_time: new Date().toISOString()
+            };
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+
+            const exportFileDefaultName = `campus_nexus_export_${new Date().toISOString().slice(0,10)}.json`;
+
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+
+            alert('Data exported successfully!');
+        }
+    </script>
+</body>
+</html>

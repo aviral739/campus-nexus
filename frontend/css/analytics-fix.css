@@ -1,0 +1,228 @@
+/* ============================================================
+   CAMPUS NEXUS — Analytics Height Fix
+   Fixes the long graph issue in assignment analytics
+   ============================================================ */
+
+/* Analytics section height constraints */
+.analytics-section {
+  max-height: 500px !important;
+  overflow: hidden !important;
+  position: relative;
+}
+
+.analytics-section .panel-content {
+  max-height: 450px !important;
+  overflow-y: auto !important;
+  padding-right: 10px !important;
+}
+
+/* Analytics grid layout */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  height: auto;
+  max-height: 400px;
+}
+
+/* Analytics summary cards */
+.analytics-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.summary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  transition: var(--transition);
+}
+
+.summary-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.summary-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+}
+
+.summary-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Analytics table */
+.analytics-table-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.analytics-table th,
+.analytics-table td {
+  padding: 12px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.analytics-table th {
+  background: var(--bg-hover);
+  color: var(--accent);
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.analytics-table tr:hover {
+  background: var(--bg-hover);
+}
+
+/* Performance indicators */
+.performance-excellent {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.performance-good {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.performance-poor {
+  color: var(--pink);
+  font-weight: 600;
+}
+
+.rate-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.rate-badge.excellent {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.rate-badge.good {
+  background: var(--amber-dim);
+  color: var(--amber);
+  border: 1px solid var(--amber);
+}
+
+.rate-badge.poor {
+  background: var(--pink-dim);
+  color: var(--pink);
+  border: 1px solid var(--pink);
+}
+
+/* Analytics chart */
+.analytics-chart-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  height: 250px;
+  max-height: 250px;
+}
+
+.analytics-chart-container h3 {
+  margin-bottom: 15px;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+}
+
+#assignment-chart {
+  max-height: 200px !important;
+}
+
+/* Scrollbar styling */
+.analytics-section::-webkit-scrollbar,
+.analytics-table-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.analytics-section::-webkit-scrollbar-track,
+.analytics-table-container::-webkit-scrollbar-track {
+  background: var(--bg-hover);
+}
+
+.analytics-section::-webkit-scrollbar-thumb,
+.analytics-table-container::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+.analytics-section::-webkit-scrollbar-thumb:hover,
+.analytics-table-container::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-glow);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  
+  .analytics-summary {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  
+  .summary-card {
+    padding: 15px 10px;
+  }
+  
+  .summary-value {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .analytics-section {
+    max-height: 600px;
+  }
+  
+  .analytics-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .analytics-table {
+    font-size: 0.8rem;
+  }
+  
+  .analytics-table th,
+  .analytics-table td {
+    padding: 8px 4px;
+  }
+}

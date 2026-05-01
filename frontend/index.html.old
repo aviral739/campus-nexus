@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Nexus - Smart Campus Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1 class="dashboard-title">
+                    <span class="title-icon">🏛️</span>
+                    Campus Nexus
+                </h1>
+                <div class="header-info">
+                    <div class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Live Monitoring</span>
+                    </div>
+                    <div class="last-update">
+                        Last updated: <span id="last-update-time">--:--:--</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard-main">
+            <!-- Statistics Cards -->
+            <section class="stats-section">
+                <div class="stat-card" data-stat="students">
+                    <div class="stat-icon">
+                        <span>👥</span>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="active-students">0</div>
+                        <div class="stat-label">Active Students</div>
+                    </div>
+                    <div class="stat-change positive">
+                        <span>↑</span> +12%
+                    </div>
+                </div>
+
+                <div class="stat-card" data-stat="buildings">
+                    <div class="stat-icon">
+                        <span>🏢</span>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="building-count">5</div>
+                        <div class="stat-label">Campus Buildings</div>
+                    </div>
+                    <div class="stat-change neutral">
+                        <span>→</span> Stable
+                    </div>
+                </div>
+
+                <div class="stat-card" data-stat="activities">
+                    <div class="stat-icon">
+                        <span>📊</span>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="activity-count">0</div>
+                        <div class="stat-label">Activities Today</div>
+                    </div>
+                    <div class="stat-change positive">
+                        <span>↑</span> +8%
+                    </div>
+                </div>
+
+                <div class="stat-card" data-stat="cgpa">
+                    <div class="stat-icon">
+                        <span>🎓</span>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="avg-cgpa">3.2</div>
+                        <div class="stat-label">Average CGPA</div>
+                    </div>
+                    <div class="stat-change positive">
+                        <span>↑</span> +0.1
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Content Grid -->
+            <div class="content-grid">
+                <!-- Campus Map -->
+                <section class="campus-map-section">
+                    <div class="section-header">
+                        <h2>Campus Map</h2>
+                        <div class="map-controls">
+                            <button class="control-btn" id="reset-map">Reset View</button>
+                        </div>
+                    </div>
+                    <div class="campus-map" id="campus-map">
+                        <!-- Buildings -->
+                        <div class="building" data-building="Library" style="top: 20%; left: 45%;">
+                            <div class="building-icon">📚</div>
+                            <div class="building-name">Library</div>
+                            <div class="building-indicator"></div>
+                        </div>
+                        <div class="building" data-building="Engineering Block" style="top: 40%; left: 15%;">
+                            <div class="building-icon">⚙️</div>
+                            <div class="building-name">Engineering</div>
+                            <div class="building-indicator"></div>
+                        </div>
+                        <div class="building" data-building="Cafeteria" style="top: 70%; left: 45%;">
+                            <div class="building-icon">🍽️</div>
+                            <div class="building-name">Cafeteria</div>
+                            <div class="building-indicator"></div>
+                        </div>
+                        <div class="building" data-building="Admin Block" style="top: 30%; left: 75%;">
+                            <div class="building-icon">🏛️</div>
+                            <div class="building-name">Admin</div>
+                            <div class="building-indicator"></div>
+                        </div>
+                        <div class="building" data-building="Lab Complex" style="top: 50%; left: 25%;">
+                            <div class="building-icon">🔬</div>
+                            <div class="building-name">Labs</div>
+                            <div class="building-indicator"></div>
+                        </div>
+                        
+                        <!-- Student Dots Container -->
+                        <div class="student-dots" id="student-dots"></div>
+                    </div>
+                </section>
+
+                <!-- Activity Feed -->
+                <section class="activity-feed-section">
+                    <div class="section-header">
+                        <h2>Live Activity Feed</h2>
+                        <div class="feed-controls">
+                            <button class="control-btn" id="pause-feed">⏸️ Pause</button>
+                        </div>
+                    </div>
+                    <div class="activity-feed" id="activity-feed">
+                        <div class="feed-placeholder">
+                            <div class="loading-spinner"></div>
+                            <p>Loading activities...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analytics Charts -->
+                <section class="analytics-section">
+                    <div class="section-header">
+                        <h2>Campus Analytics</h2>
+                        <div class="chart-controls">
+                            <button class="control-btn active" data-chart="department">Department</button>
+                            <button class="control-btn" data-chart="activities">Activities</button>
+                            <button class="control-btn" data-chart="cgpa">CGPA</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="analytics-chart"></canvas>
+                    </div>
+                </section>
+
+                <!-- Performance Metrics -->
+                <section class="metrics-section">
+                    <div class="section-header">
+                        <h2>Performance Metrics</h2>
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-item">
+                            <div class="metric-label">Building Utilization</div>
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 75%;"></div>
+                            </div>
+                            <div class="metric-value">75%</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Student Engagement</div>
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 82%;"></div>
+                            </div>
+                            <div class="metric-value">82%</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">Campus Safety</div>
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 95%;"></div>
+                            </div>
+                            <div class="metric-value">95%</div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">System Efficiency</div>
+                            <div class="metric-bar">
+                                <div class="metric-fill" style="width: 88%;"></div>
+                            </div>
+                            <div class="metric-value">88%</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/activityFeed.js"></script>
+    <script src="js/campusMap.js"></script>
+    <script src="js/analytics.js"></script>
+
+    <!-- Initialize Dashboard -->
+    <script>
+        // Global dashboard manager
+        let dashboard;
+        let activityFeed;
+        let campusMap;
+        let analytics;
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Initialize components
+                dashboard = new DashboardController();
+                activityFeed = new ActivityFeed('activity-feed');
+                campusMap = new CampusMap('campus-map');
+                analytics = new CampusAnalytics('analytics-chart');
+
+                // Start data updates
+                dashboard.startDataUpdates();
+                activityFeed.startLiveUpdates();
+                campusMap.startAnimation();
+                analytics.startDataUpdates();
+
+                // Setup controls
+                setupControls();
+
+                // Animate statistics on load
+                animateStatistics();
+
+                console.log('Campus Nexus Dashboard initialized successfully');
+
+            } catch (error) {
+                console.error('Failed to initialize dashboard:', error);
+                showError('Failed to load dashboard');
+            }
+        });
+
+        // Setup UI controls
+        function setupControls() {
+            // Feed controls
+            const pauseBtn = document.getElementById('pause-feed');
+            if (pauseBtn) {
+                pauseBtn.addEventListener('click', () => {
+                    if (activityFeed.isPaused) {
+                        activityFeed.resume();
+                        pauseBtn.textContent = '⏸️ Pause';
+                    } else {
+                        activityFeed.pause();
+                        pauseBtn.textContent = '▶️ Resume';
+                    }
+                });
+            }
+
+            // Map controls
+            const resetMapBtn = document.getElementById('reset-map');
+            if (resetMapBtn) {
+                resetMapBtn.addEventListener('click', () => {
+                    campusMap.resetView();
+                });
+            }
+
+            // Chart controls
+            const chartBtns = document.querySelectorAll('[data-chart]');
+            chartBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    chartBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    analytics.switchChart(btn.dataset.chart);
+                });
+            });
+        }
+
+        // Animate statistics numbers
+        function animateStatistics() {
+            const statCards = document.querySelectorAll('.stat-value');
+            statCards.forEach(card => {
+                const finalValue = parseFloat(card.textContent);
+                let currentValue = 0;
+                const increment = finalValue / 50;
+                const timer = setInterval(() => {
+                    currentValue += increment;
+                    if (currentValue >= finalValue) {
+                        currentValue = finalValue;
+                        clearInterval(timer);
+                    }
+                    card.textContent = Math.floor(currentValue);
+                }, 30);
+            });
+        }
+
+        // Update last update time
+        function updateLastUpdateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            const element = document.getElementById('last-update-time');
+            if (element) {
+                element.textContent = timeString;
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            document.body.appendChild(errorDiv);
+            
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+
+        // Update time every second
+        setInterval(updateLastUpdateTime, 1000);
+        updateLastUpdateTime();
+    </script>
+</body>
+</html>

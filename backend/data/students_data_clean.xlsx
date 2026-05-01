@@ -1,0 +1,12 @@
+student_id	name	activity_type	description	timestamp	due_date
+S101	Rahul Sharma	assignment_submit	submitted Data Structures assignment	2024-03-15 10:30:00	2024-03-16 23:59:59
+S101	Rahul Sharma	assignment_submit	submitted Algorithms assignment	2024-03-14 15:45:00	2024-03-15 23:59:59
+S101	Rahul Sharma	assignment_submit	submitted Database assignment	2024-03-13 09:20:00	2024-03-14 23:59:59
+S102	Priya Nair	assignment_submit	submitted Computer Networks assignment	2024-03-16 22:30:00	2024-03-15 23:59:59
+S102	Priya Nair	assignment_submit	submitted Software Engineering project	2024-03-14 18:45:00	2024-03-13 23:59:59
+S103	Arjun Mehta	assignment_submit	submitted Operating Systems assignment	2024-03-12 14:15:00	2024-03-14 23:59:59
+S103	Arjun Mehta	assignment_submit	submitted Compiler Design assignment	2024-03-11 16:30:00	2024-03-13 23:59:59
+S104	Neha Kapoor	assignment_submit	submitted Thermodynamics assignment	2024-03-10 11:00:00	2024-03-15 23:59:59
+S104	Neha Kapoor	assignment_submit	submitted Fluid Mechanics project	2024-03-09 13:45:00	2024-03-14 23:59:59
+S105	Kabir Verma	assignment_submit	submitted Machine Learning assignment	2024-03-08 15:20:00	2024-03-12 23:59:59
+S105	Kabir Verma	assignment_submit	submitted Data Mining project	2024-03-07 10:15:00	2024-03-11 23:59:59

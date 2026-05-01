@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Nexus - Simple Frontend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section h2 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: #00ff88;
+        }
+
+        .campus-map {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .building {
+            position: absolute;
+            background: rgba(0, 255, 136, 0.2);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .building:hover {
+            background: rgba(0, 255, 136, 0.3);
+            transform: scale(1.05);
+        }
+
+        .building-1 { top: 20px; left: 50px; }
+        .building-2 { top: 20px; left: 200px; }
+        .building-3 { top: 20px; left: 350px; }
+        .building-4 { top: 20px; left: 500px; }
+        .building-5 { top: 150px; left: 125px; }
+        .building-6 { top: 150px; left: 275px; }
+        .building-7 { top: 150px; left: 425px; }
+
+        .student {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            border: 2px solid white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .activity-feed {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #00ff88;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .activity-text {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .activity-location {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .analytics-table th,
+        .analytics-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .analytics-table th {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .performance-excellent { color: #00ff88; }
+        .performance-good { color: #ffd93d; }
+        .performance-poor { color: #ff6b6b; }
+
+        .status {
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid #00ff88;
+            border-radius: 20px;
+            padding: 5px 15px;
+            display: inline-block;
+            margin: 10px 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            opacity: 0.7;
+        }
+
+        .error {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #ff6b6b;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .btn {
+            background: #00ff88;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #00cc6a;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏫 Campus Nexus</h1>
+            <p class="subtitle">Smart Campus Monitoring System</p>
+            <div class="status">🟢 Connected to SQLite Database</div>
+        </header>
+
+        <div class="controls">
+            <button class="btn" onclick="loadData()">🔄 Refresh Data</button>
+            <button class="btn btn-secondary" onclick="openDatabaseViewer()">🗄️ Open Database Viewer</button>
+            <button class="btn btn-secondary" onclick="testConnection()">🔍 Test Connection</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="student-count">0</div>
+                <div class="stat-label">Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="building-count">0</div>
+                <div class="stat-label">Buildings</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activity-count">0</div>
+                <div class="stat-label">Activities</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="avg-cgpa">0.0</div>
+                <div class="stat-label">Avg CGPA</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🗺️ Campus Map</h2>
+            <div class="campus-map" id="campus-map">
+                <div class="building building-1">Engineering</div>
+                <div class="building building-2">Library</div>
+                <div class="building building-3">Lab Complex</div>
+                <div class="building building-4">Cafeteria</div>
+                <div class="building building-5">Admin Block</div>
+                <div class="building building-6">Sports Complex</div>
+                <div class="building building-7">Hostel</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Assignment Analytics</h2>
+            <div class="analytics-grid">
+                <div>
+                    <h3>Performance Summary</h3>
+                    <div id="analytics-summary">
+                        <div class="loading">Loading analytics...</div>
+                    </div>
+                </div>
+                <div>
+                    <h3>Top Performers</h3>
+                    <div id="top-performers">
+                        <div class="loading">Loading top performers...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📋 Recent Activities</h2>
+            <div class="activity-feed" id="activity-feed">
+                <div class="loading">Loading activities...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        let students = [];
+        let buildings = [];
+        let activities = [];
+        let analytics = [];
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            // Auto-refresh every 30 seconds
+            setInterval(loadData, 30000);
+        });
+
+        async function loadData() {
+            console.log('Loading data from backend...');
+            
+            try {
+                // Load all data in parallel
+                const [studentsData, buildingsData, activitiesData, analyticsData] = await Promise.all([
+                    fetch(`${API_BASE}/students`).then(r => r.ok ? r.json() : []),
+                    fetch(`${API_BASE}/buildings`).then(r => r.ok ? r.json() : []),
+                    fetch(`${API_BASE}/activities`).then(r => r.ok ? r.json() : []),
+                    fetch(`${API_BASE}/analytics/assignment_behavior`).then(r => r.ok ? r.json() : [])
+                ]);
+
+                students = studentsData || [];
+                buildings = buildingsData || [];
+                activities = activitiesData || [];
+                analytics = analyticsData || [];
+
+                updateStats();
+                updateMap();
+                updateAnalytics();
+                updateActivityFeed();
+
+                console.log(`Loaded: ${students.length} students, ${buildings.length} buildings, ${activities.length} activities`);
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showError('Failed to load data from backend. Make sure the backend server is running on port 5000.');
+                loadMockData();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('student-count').textContent = students.length;
+            document.getElementById('building-count').textContent = buildings.length;
+            document.getElementById('activity-count').textContent = activities.length;
+            
+            const avgCgpa = students.length > 0 
+                ? (students.reduce((sum, s) => sum + parseFloat(s.cgpa || 0), 0) / students.length).toFixed(1)
+                : '0.0';
+            document.getElementById('avg-cgpa').textContent = avgCgpa;
+        }
+
+        function updateMap() {
+            const map = document.getElementById('campus-map');
+            
+            // Remove existing students
+            map.querySelectorAll('.student').forEach(s => s.remove());
+            
+            // Add student markers
+            students.forEach((student, index) => {
+                const buildingIndex = (student.building_id || 1) - 1;
+                const building = map.querySelectorAll('.building')[buildingIndex];
+                
+                if (building) {
+                    const studentMarker = document.createElement('div');
+                    studentMarker.className = 'student';
+                    studentMarker.style.left = (parseInt(building.style.left) + Math.random() * 60 - 30) + 'px';
+                    studentMarker.style.top = (parseInt(building.style.top) + Math.random() * 40 - 20) + 'px';
+                    studentMarker.title = student.name;
+                    map.appendChild(studentMarker);
+                }
+            });
+        }
+
+        function updateAnalytics() {
+            // Update summary
+            const totalStudents = analytics.length;
+            const totalSubmissions = analytics.reduce((sum, s) => sum + (s.total_submissions || 0), 0);
+            const totalEarly = analytics.reduce((sum, s) => sum + (s.early_submissions || 0), 0);
+            const avgEarlyRate = totalSubmissions > 0 ? Math.round((totalEarly / totalSubmissions) * 100) : 0;
+
+            document.getElementById('analytics-summary').innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div><strong>Students:</strong> ${totalStudents}</div>
+                    <div><strong>Total Submissions:</strong> ${totalSubmissions}</div>
+                    <div><strong>Early Submissions:</strong> ${totalEarly}</div>
+                    <div><strong>Early Rate:</strong> ${avgEarlyRate}%</div>
+                </div>
+            `;
+
+            // Update top performers
+            const topPerformers = analytics
+                .map(a => ({
+                    ...a,
+                    earlyRate: a.total_submissions > 0 ? Math.round((a.early_submissions / a.total_submissions) * 100) : 0
+                }))
+                .sort((a, b) => b.earlyRate - a.earlyRate)
+                .slice(0, 5);
+
+            const performersHtml = topPerformers.map(student => {
+                const performanceClass = student.earlyRate >= 70 ? 'performance-excellent' : 
+                                         student.earlyRate >= 50 ? 'performance-good' : 'performance-poor';
+                const icon = student.earlyRate >= 70 ? '🟢' : student.earlyRate >= 50 ? '🟡' : '🔴';
+                
+                return `
+                    <div style="margin-bottom: 10px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 5px;">
+                        <div style="font-weight: bold;">${student.name}</div>
+                        <div style="font-size: 0.9rem; opacity: 0.8;">${student.total_submissions} submissions</div>
+                        <div class="${performanceClass}">${icon} ${student.earlyRate}% early</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('top-performers').innerHTML = performersHtml || '<div class="loading">No data available</div>';
+        }
+
+        function updateActivityFeed() {
+            const feed = document.getElementById('activity-feed');
+            
+            const recentActivities = activities
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                .slice(0, 10);
+
+            const feedHtml = recentActivities.map(activity => {
+                const timeAgo = getTimeAgo(new Date(activity.timestamp));
+                const icon = getActivityIcon(activity.activity_type);
+                
+                return `
+                    <div class="activity-item">
+                        <div class="activity-time">${timeAgo}</div>
+                        <div class="activity-text">${icon} ${activity.student_name || 'Unknown Student'}</div>
+                        <div class="activity-location">${activity.description || activity.activity_type} at ${activity.building_name || 'Unknown Location'}</div>
+                    </div>
+                `;
+            }).join('');
+
+            feed.innerHTML = feedHtml || '<div class="loading">No activities found</div>';
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            if (seconds < 60) return 'just now';
+            if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+            return `${Math.floor(seconds / 86400)} days ago`;
+        }
+
+        function getActivityIcon(activityType) {
+            const icons = {
+                'assignment_submit': '📝',
+                'class_attendance': '📚',
+                'lab_usage': '🔬',
+                'library_visit': '📖',
+                'cafeteria_visit': '🍽️',
+                'sports_activity': '⚽',
+                'entry': '🚪',
+                'exit': '🚶',
+                'study_session': '💡'
+            };
+            return icons[activityType] || '📍';
+        }
+
+        function loadMockData() {
+            // Load mock data when backend is not available
+            students = [
+                { student_id: 'CS2024001', name: 'Rahul Sharma', cgpa: 8.5, building_id: 1 },
+                { student_id: 'CS2024002', name: 'Priya Nair', cgpa: 7.8, building_id: 2 },
+                { student_id: 'CS2024003', name: 'Arjun Mehta', cgpa: 6.9, building_id: 3 },
+                { student_id: 'CS2024004', name: 'Neha Kapoor', cgpa: 9.2, building_id: 4 },
+                { student_id: 'CS2024005', name: 'Kabir Verma', cgpa: 7.5, building_id: 5 }
+            ];
+
+            buildings = [
+                { building_id: 1, building_name: 'Engineering Block' },
+                { building_id: 2, building_name: 'Library' },
+                { building_id: 3, building_name: 'Lab Complex' },
+                { building_id: 4, building_name: 'Cafeteria' },
+                { building_id: 5, building_name: 'Admin Block' }
+            ];
+
+            activities = [
+                { student_name: 'Rahul Sharma', activity_type: 'assignment_submit', building_name: 'Engineering Block', timestamp: new Date(Date.now() - 60000) },
+                { student_name: 'Priya Nair', activity_type: 'library_visit', building_name: 'Library', timestamp: new Date(Date.now() - 120000) },
+                { student_name: 'Arjun Mehta', activity_type: 'lab_usage', building_name: 'Lab Complex', timestamp: new Date(Date.now() - 180000) }
+            ];
+
+            analytics = [
+                { name: 'Rahul Sharma', total_submissions: 5, early_submissions: 4 },
+                { name: 'Priya Nair', total_submissions: 4, early_submissions: 3 },
+                { name: 'Arjun Mehta', total_submissions: 3, early_submissions: 1 }
+            ];
+
+            updateStats();
+            updateMap();
+            updateAnalytics();
+            updateActivityFeed();
+        }
+
+        function showError(message) {
+            document.querySelector('.status').innerHTML = `🔴 ${message}`;
+            document.querySelector('.status').style.background = 'rgba(255, 107, 107, 0.2)';
+            document.querySelector('.status').style.borderColor = '#ff6b6b';
+        }
+
+        function showSuccess(message) {
+            document.querySelector('.status').innerHTML = `🟢 ${message}`;
+            document.querySelector('.status').style.background = 'rgba(0, 255, 136, 0.2)';
+            document.querySelector('.status').style.borderColor = '#00ff88';
+        }
+
+        async function testConnection() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                showSuccess('Backend connection successful!');
+                console.log('Backend health:', data);
+            } catch (error) {
+                showError('Backend connection failed!');
+                console.error('Connection error:', error);
+            }
+        }
+
+        function openDatabaseViewer() {
+            // Open a simple database viewer
+            const viewerWindow = window.open('', '_blank', 'width=800,height=600');
+            viewerWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Database Viewer</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+                            .container { max-width: 800px; margin: 0 auto; }
+                            .section { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; }
+                            table { width: 100%; border-collapse: collapse; }
+                            th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+                            th { background: #f0f0f0; }
+                            .status { padding: 10px; border-radius: 5px; margin: 10px 0; }
+                            .success { background: #d4edda; color: #155724; }
+                            .error { background: #f8d7da; color: #721c24; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="container">
+                            <h1>🗄️ Database Viewer</h1>
+                            <div class="section">
+                                <h2>Connection Status</h2>
+                                <div id="connection-status" class="status">Testing connection...</div>
+                            </div>
+                            <div class="section">
+                                <h2>Students (${students.length})</h2>
+                                <table>
+                                    <tr><th>ID</th><th>Name</th><th>Department</th><th>CGPA</th></tr>
+                                    ${students.map(s => `<tr><td>${s.student_id}</td><td>${s.name}</td><td>${s.department || 'N/A'}</td><td>${s.cgpa}</td></tr>`).join('')}
+                                </table>
+                            </div>
+                            <div class="section">
+                                <h2>Buildings (${buildings.length})</h2>
+                                <table>
+                                    <tr><th>ID</th><th>Name</th><th>Type</th><th>Capacity</th></tr>
+                                    ${buildings.map(b => `<tr><td>${b.building_id}</td><td>${b.building_name}</td><td>${b.building_type || 'N/A'}</td><td>${b.capacity || 'N/A'}</td></tr>`).join('')}
+                                </table>
+                            </div>
+                            <div class="section">
+                                <h2>Recent Activities (${activities.length})</h2>
+                                <table>
+                                    <tr><th>Student</th><th>Activity</th><th>Location</th><th>Time</th></tr>
+                                    ${activities.map(a => `<tr><td>${a.student_name}</td><td>${a.activity_type}</td><td>${a.building_name}</td><td>${new Date(a.timestamp).toLocaleString()}</td></tr>`).join('')}
+                                </table>
+                            </div>
+                        </div>
+                        <script>
+                            // Test connection
+                            fetch('${API_BASE}/health')
+                                .then(r => r.json())
+                                .then(data => {
+                                    document.getElementById('connection-status').innerHTML = '<div class="success">✅ Connected to backend: ' + data.status + '</div>';
+                                })
+                                .catch(error => {
+                                    document.getElementById('connection-status').innerHTML = '<div class="error">❌ Backend not connected: ' + error.message + '</div>';
+                                });
+                        </script>
+                    </body>
+                </html>
+            );
+            viewerWindow.document.close();
+        }
+    </script>
+</body>
+</html>

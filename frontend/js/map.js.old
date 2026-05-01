@@ -1,0 +1,330 @@
+// Campus Map Module
+// SVG-based interactive campus visualization
+// Real-time building activity and student movement
+
+class CampusMap {
+    constructor(containerId) {
+        this.container = document.getElementById(containerId);
+        this.buildings = [];
+        this.connections = [];
+        this.particles = [];
+        this.svg = null;
+        
+        this.init();
+    }
+
+    // Initialize the map
+    init() {
+        if (!this.container) {
+            throw new Error(`Container with id '${containerId}' not found`);
+        }
+
+        this.createSVG();
+        this.setupBuildings();
+        this.setupConnections();
+        this.startAnimation();
+    }
+
+    // Create SVG structure
+    createSVG() {
+        this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        this.svg.setAttribute('viewBox', '0 0 400 300');
+        this.svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        
+        // Create groups
+        const connectionsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        connectionsGroup.setAttribute('class', 'connections');
+        
+        const particlesGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        particlesGroup.setAttribute('class', 'particles');
+        
+        const buildingsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        buildingsGroup.setAttribute('class', 'buildings');
+        
+        this.svg.appendChild(connectionsGroup);
+        this.svg.appendChild(particlesGroup);
+        this.svg.appendChild(buildingsGroup);
+        
+        this.container.appendChild(this.svg);
+        
+        this.connectionsGroup = connectionsGroup;
+        this.particlesGroup = particlesGroup;
+        this.buildingsGroup = buildingsGroup;
+    }
+
+    // Setup building nodes
+    setupBuildings() {
+        const buildingData = [
+            { id: 'library', name: 'Library', x: 200, y: 80, students: 45 },
+            { id: 'engineering', name: 'Engineering', x: 100, y: 150, students: 78 },
+            { id: 'cafeteria', name: 'Cafeteria', x: 300, y: 150, students: 32 },
+            { id: 'admin', name: 'Admin', x: 200, y: 220, students: 15 },
+            { id: 'labs', name: 'Labs', x: 120, y: 220, students: 52 }
+        ];
+
+        buildingData.forEach(data => {
+            const building = this.createBuildingNode(data);
+            this.buildings.push(building);
+            this.buildingsGroup.appendChild(building.element);
+        });
+    }
+
+    // Create individual building node
+    createBuildingNode(data) {
+        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        group.setAttribute('class', 'building-node');
+        group.setAttribute('data-building', data.id);
+        group.style.cursor = 'pointer';
+
+        // Outer ring
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('class', 'node-ring');
+        ring.setAttribute('cx', data.x);
+        ring.setAttribute('cy', data.y);
+        ring.setAttribute('r', '30');
+
+        // Core circle
+        const core = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        core.setAttribute('class', 'node-core');
+        core.setAttribute('cx', data.x);
+        core.setAttribute('cy', data.y);
+        core.setAttribute('r', '20');
+
+        // Center dot
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('class', 'node-dot');
+        dot.setAttribute('cx', data.x);
+        dot.setAttribute('cy', data.y);
+        dot.setAttribute('r', '4');
+
+        // Label
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('class', 'node-label');
+        label.setAttribute('x', data.x);
+        label.setAttribute('y', data.y + 45);
+        label.textContent = data.name;
+
+        // Student count
+        const subLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        subLabel.setAttribute('class', 'node-sub');
+        subLabel.setAttribute('x', data.x);
+        subLabel.setAttribute('y', data.y + 58);
+        subLabel.textContent = `${data.students} students`;
+
+        group.appendChild(ring);
+        group.appendChild(core);
+        group.appendChild(dot);
+        group.appendChild(label);
+        group.appendChild(subLabel);
+
+        // Add event listeners
+        group.addEventListener('click', () => this.onBuildingClick(data));
+        group.addEventListener('mouseenter', () => this.onBuildingHover(data, true));
+        group.addEventListener('mouseleave', () => this.onBuildingHover(data, false));
+
+        return {
+            element: group,
+            data,
+            isActive: false
+        };
+    }
+
+    // Setup connection lines between buildings
+    setupConnections() {
+        const connectionPairs = [
+            ['library', 'engineering'],
+            ['library', 'cafeteria'],
+            ['engineering', 'labs'],
+            ['cafeteria', 'admin'],
+            ['admin', 'labs'],
+            ['engineering', 'admin']
+        ];
+
+        connectionPairs.forEach(([from, to]) => {
+            const fromBuilding = this.buildings.find(b => b.data.id === from);
+            const toBuilding = this.buildings.find(b => b.data.id === to);
+            
+            if (fromBuilding && toBuilding) {
+                const line = this.createConnection(fromBuilding.data, toBuilding.data);
+                this.connections.push(line);
+                this.connectionsGroup.appendChild(line);
+            }
+        });
+    }
+
+    // Create connection line
+    createConnection(from, to) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('class', 'map-line');
+        line.setAttribute('x1', from.x);
+        line.setAttribute('y1', from.y);
+        line.setAttribute('x2', to.x);
+        line.setAttribute('y2', to.y);
+        return line;
+    }
+
+    // Handle building click
+    onBuildingClick(building) {
+        console.log(`Building clicked: ${building.name}`);
+        // Could show detailed modal or update other components
+    }
+
+    // Handle building hover
+    onBuildingHover(building, isHovering) {
+        const buildingElement = this.buildings.find(b => b.data.id === building.id);
+        if (buildingElement) {
+            if (isHovering) {
+                buildingElement.element.style.transform = 'scale(1.1)';
+            } else {
+                buildingElement.element.style.transform = 'scale(1)';
+            }
+        }
+    }
+
+    // Activate building (when activity occurs)
+    activateBuilding(buildingId) {
+        const building = this.buildings.find(b => b.data.id === buildingId);
+        if (building) {
+            building.isActive = true;
+            building.element.classList.add('is-active');
+            
+            // Create ping animation
+            this.createPing(building.data.x, building.data.y);
+            
+            // Create student particle moving to this building
+            this.createStudentParticle(building.data);
+            
+            // Deactivate after 3 seconds
+            setTimeout(() => {
+                building.isActive = false;
+                building.element.classList.remove('is-active');
+            }, 3000);
+        }
+    }
+
+    // Create ping animation
+    createPing(x, y) {
+        const ping = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ping.setAttribute('class', 'node-ping');
+        ping.setAttribute('cx', x);
+        ping.setAttribute('cy', y);
+        ping.setAttribute('r', '28');
+        ping.setAttribute('fill', 'none');
+        ping.setAttribute('stroke', '#00d4aa');
+        ping.setAttribute('stroke-width', '2');
+        ping.setAttribute('opacity', '0.8');
+
+        this.particlesGroup.appendChild(ping);
+
+        // Remove after animation
+        setTimeout(() => {
+            if (ping.parentNode) {
+                ping.parentNode.removeChild(ping);
+            }
+        }, 900);
+    }
+
+    // Create student particle animation
+    createStudentParticle(targetBuilding) {
+        // Random starting position
+        const startX = Math.random() * 400;
+        const startY = Math.random() * 300;
+
+        const particle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        particle.setAttribute('class', 'student-particle');
+        particle.setAttribute('cx', startX);
+        particle.setAttribute('cy', startY);
+        particle.setAttribute('r', '5');
+        particle.setAttribute('fill', '#3d9dff');
+
+        this.particlesGroup.appendChild(particle);
+
+        // Animate to target
+        const duration = 2000;
+        const startTime = Date.now();
+
+        const animate = () => {
+            const elapsed = Date.now() - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            // Easing function
+            const easeOut = 1 - Math.pow(1 - progress, 3);
+            
+            const currentX = startX + (targetBuilding.x - startX) * easeOut;
+            const currentY = startY + (targetBuilding.y - startY) * easeOut;
+            
+            particle.setAttribute('cx', currentX);
+            particle.setAttribute('cy', currentY);
+            
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                // Remove particle
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }
+        };
+
+        requestAnimationFrame(animate);
+    }
+
+    // Start animation loop
+    startAnimation() {
+        // This can be used for continuous animations if needed
+        const animate = () => {
+            // Add any continuous animations here
+            requestAnimationFrame(animate);
+        };
+        requestAnimationFrame(animate);
+    }
+
+    // Process activity from feed
+    processActivity(activity) {
+        const buildingId = this.extractBuildingFromActivity(activity.description);
+        if (buildingId) {
+            this.activateBuilding(buildingId);
+        }
+    }
+
+    // Extract building ID from activity description
+    extractBuildingFromActivity(description) {
+        const buildingMap = {
+            'library': 'library',
+            'engineering': 'engineering',
+            'cafeteria': 'cafeteria',
+            'admin': 'admin',
+            'lab': 'labs'
+        };
+
+        const lowerDesc = description.toLowerCase();
+        for (const [key, value] of Object.entries(buildingMap)) {
+            if (lowerDesc.includes(key)) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    // Get building statistics
+    getStatistics() {
+        return {
+            totalBuildings: this.buildings.length,
+            activeBuildings: this.buildings.filter(b => b.isActive).length,
+            totalConnections: this.connections.length
+        };
+    }
+
+    // Cleanup
+    destroy() {
+        if (this.svg && this.svg.parentNode) {
+            this.svg.parentNode.removeChild(this.svg);
+        }
+    }
+}
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    window.campusMap = new CampusMap('campus-map');
+    console.log('Campus map initialized');
+});

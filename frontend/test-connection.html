@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connection Test - Campus Nexus</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            border: 1px solid #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Campus Nexus - Connection Test</h1>
+    
+    <div class="test-section">
+        <h2>Step 1: Test Backend Connection</h2>
+        <button onclick="testConnection()">Test Backend Health</button>
+        <div id="connection-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Step 2: Test Students API</h2>
+        <button onclick="testStudents()">Test Students API</button>
+        <div id="students-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Step 3: Test Buildings API</h2>
+        <button onclick="testBuildings()">Test Buildings API</button>
+        <div id="buildings-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Step 4: Test Activities API</h2>
+        <button onclick="testActivities()">Test Activities API</button>
+        <div id="activities-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Step 5: Test Assignment Analytics</h2>
+        <button onclick="testAnalytics()">Test Assignment Analytics</button>
+        <div id="analytics-result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+
+        async function testConnection() {
+            const resultDiv = document.getElementById('connection-result');
+            resultDiv.innerHTML = '<div class="info">Testing connection...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✅ Backend Connected Successfully!</div>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">❌ Backend Connection Failed!</div>
+                    <div class="info"><strong>Error:</strong> ${error.message}</div>
+                    <div class="info"><strong>Solution:</strong> Make sure the backend is running:<br>
+                    1. Open a new terminal<br>
+                    2. Run: cd backend<br>
+                    3. Run: node server-sqlite.js<br>
+                    4. Then try this test again
+                    </div>
+                `;
+            }
+        }
+
+        async function testStudents() {
+            const resultDiv = document.getElementById('students-result');
+            resultDiv.innerHTML = '<div class="info">Testing students API...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/students`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✅ Students API Working! Found ${data.length} students</div>
+                    <pre>${JSON.stringify(data.slice(0, 3), null, 2)}${data.length > 3 ? '\n... and ' + (data.length - 3) + ' more' : ''}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">❌ Students API Failed!</div>
+                    <div class="info"><strong>Error:</strong> ${error.message}</div>
+                `;
+            }
+        }
+
+        async function testBuildings() {
+            const resultDiv = document.getElementById('buildings-result');
+            resultDiv.innerHTML = '<div class="info">Testing buildings API...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/buildings`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✅ Buildings API Working! Found ${data.length} buildings</div>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">❌ Buildings API Failed!</div>
+                    <div class="info"><strong>Error:</strong> ${error.message}</div>
+                `;
+            }
+        }
+
+        async function testActivities() {
+            const resultDiv = document.getElementById('activities-result');
+            resultDiv.innerHTML = '<div class="info">Testing activities API...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/activities`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✅ Activities API Working! Found ${data.length} activities</div>
+                    <pre>${JSON.stringify(data.slice(0, 3), null, 2)}${data.length > 3 ? '\n... and ' + (data.length - 3) + ' more' : ''}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">❌ Activities API Failed!</div>
+                    <div class="info"><strong>Error:</strong> ${error.message}</div>
+                `;
+            }
+        }
+
+        async function testAnalytics() {
+            const resultDiv = document.getElementById('analytics-result');
+            resultDiv.innerHTML = '<div class="info">Testing assignment analytics...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/analytics/assignment_behavior`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="success">✅ Assignment Analytics Working! Found ${data.length} student records</div>
+                    <pre>${JSON.stringify(data.slice(0, 3), null, 2)}${data.length > 3 ? '\n... and ' + (data.length - 3) + ' more' : ''}</pre>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">❌ Assignment Analytics Failed!</div>
+                    <div class="info"><strong>Error:</strong> ${error.message}</div>
+                `;
+            }
+        }
+
+        // Auto-test connection on page load
+        window.onload = () => {
+            testConnection();
+        };
+    </script>
+</body>
+</html>
